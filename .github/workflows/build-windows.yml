@@ -16,7 +16,7 @@ jobs:
           submodules: recursive
 
       - name: Configure CMake
-        run: cmake -S Plugin -B build -G "Visual Studio 17 2022" -A x64
+        run: cmake -S Plugin -B build
 
       - name: Build VST3 and Standalone
         run: cmake --build build --config Release --target CHOWTapeModel_VST3 CHOWTapeModel_Standalone -j 4

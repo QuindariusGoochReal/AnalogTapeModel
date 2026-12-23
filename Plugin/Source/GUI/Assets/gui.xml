@@ -123,3 +123,106 @@
         <View flex-direction="column" tab-color="FF213142" background-color="FF213142"
               padding="0" tab-caption="Tone" margin="0" group="Tape Tone Controls Tab">
           <View margin="0" padding="0" flex-grow="0.05" background-color="00000000"/>
+                    <ModSlider caption="Treble" parameter="h_treble" class="Slider" name="Treble" default-height="120"
+                  padding="0" margin="0" tooltip="Controls the treble response of the pre/post-emphasis filters."/>
+          <ModSlider caption="Bass" parameter="h_bass" class="Slider" name="Bass" default-height="120"
+                  padding="0" margin="0" tooltip="Controls the bass response of the pre/post-emphasis filters."/>
+          <ModSlider caption="Frequency" parameter="h_tfreq" class="Slider" name="Transition Frequency" default-height="120"
+                  padding="0" margin="0" tooltip="Controls the transition frequency between the bass and treble sections of the EQ."/>
+          <PowerButton max-height="30" flex-grow="0.1" min-height="20" margin="0" padding="0" background-color="00000000"
+                       button-color="FF4D5257" button-on-color="FFDBB672" parameter="tone_onoff"
+                       name="Tone On/Off" tooltip="Turns the tone control processing on or off."/>
+        </View>
+      </View>
+      <View display="tabbed" padding="0" background-color="FF213142" tab-color="FF213142"
+            tab-text="FFF5EDD0" flex-grow="1.5" lookAndFeel="MyLNF" group="Degradation Controls">
+        <View flex-direction="column" tab-caption="Loss" tab-color="FF213142" background-color="FF213142"
+              padding="0" margin="0" group="Loss Controls Tab">
+          <ModSlider caption="Gap [microns]" parameter="gap" slider-type="linear-horizontal" default-height="60"
+                  class="Slider" padding="0" slider-background="FF4D5257" slider-track="FFDBB672"
+                  name="Gap" tooltip="Sets the width of the playhead gap. Certain frequencies that resonate with the gap width will be emphasized."
+                  slidertext-height="15" caption-placement="top-left"/>
+          <ModSlider caption="Thickness [microns]" parameter="thick" class="Slider" default-height="60"
+                  slider-type="linear-horizontal" padding="0" slider-background="FF4D5257"
+                  slider-track="FFDBB672" name="Thickness" tooltip="Sets the thickness of the tape. Thicker tape has a more muted high-frequency response."
+                  caption-placement="top-left" slidertext-height="15"/>
+          <ModSlider caption="Spacing [microns]" parameter="spacing" slider-type="linear-horizontal" default-height="60"
+                  class="Slider" padding="0" slider-background="FF4D5257" slider-track="FFDBB672"
+                  name="Spacing" tooltip="Sets the spacing between the tape and the playhead. A larger spacing means more high frequency signal is lost during playback."
+                  caption-placement="top-left" slidertext-height="15"/>
+          <ModSlider caption="Azimuth [degrees]" parameter="azimuth" slider-type="linear-horizontal" default-height="60"
+                  class="Slider" padding="0" slider-background="FF4D5257" slider-track="FFDBB672" slidertext-height="15"
+                  name="Azimuth" tooltip="Sets the azimuth angle between the playhead and the tape. This can create a stereo widening effect at higher tape speeds. (Stereo only)"
+                  caption-placement="top-left" enabled="plugin:is_stereo"/>
+          <ModSlider caption="Speed [ips]" parameter="speed" slider-type="linear-horizontal" default-height="60"
+                  class="Slider" padding="0" slider-background="FF4D5257" slider-track="FFDBB672"
+                  name="Speed" tooltip="Sets the speed of the tape as it affects the playhead loss effects. Note that this control does not affect the wow/flutter processing."
+                  caption-placement="top-left" slidertext-height="15"/>
+          <View flex-grow="0.53" margin="0" padding="2" background-color="00000000" group="Discrete Tape Speed Options">
+            <TextButton margin="0" padding="2" text="3.75" button-color="00000000" background-color="00000000"
+                        onClick="set_speed_3.75" lookAndFeel="SpeedButtonLNF" button-on-color="00000000"
+                        name="3.75 ips" tooltip="Snaps the tape speed to 3.75 inches per second."/>
+            <TextButton text="7.5" margin="0" padding="2" button-color="00000000" background-color="00000000"
+                        onClick="set_speed_7.50" lookAndFeel="SpeedButtonLNF" button-on-color="00000000"
+                        name="7.5 ips" tooltip="Snaps the tape speed to 7.5 inches per second."/>
+            <TextButton margin="0" padding="2" text="15" button-color="00000000" button-on-color="00000000"
+                        background-color="00000000" onClick="set_speed_15.00" lookAndFeel="SpeedButtonLNF"
+                        name="15 ips" tooltip="Snaps the tape speed to 15 inches per second."/>
+            <TextButton margin="0" padding="2" background-color="00000000" onClick="set_speed_30.00"
+                        lookAndFeel="SpeedButtonLNF" text="30" button-color="00000000"
+                        button-on-color="00000000" name="30 ips" tooltip="Snaps the tape speed to 30 inches per second."/>
+          </View>
+          <View flex-grow="0.01" background-color="00000000"/>
+          <PowerButton margin="0" padding="0" background-color="00000000" max-height="30" flex-grow="0.1"
+                       min-height="20" button-color="FF4D5257" button-on-color="FFDBB672"
+                       parameter="loss_onoff" name="Loss On/Off" tooltip="Turns the loss filters on or off."/>
+        </View>
+        <View tab-caption="Degrade" padding="0" flex-direction="column" background-color="FF213142"
+              tab-color="FF213142" margin="0" group="Degrade Controls Tab">
+          <View flex-direction="column" max-height="140" background-color="FF162433"
+                flex-grow="2.0" flex-shrink="2.0" padding="0">
+            <View max-height="5"/>
+            <ModSlider parameter="deg_depth" caption="Depth" class="Slider" name="Depth" default-height="60"
+                    tooltip="Sets the depth of the tape degradation." slider-type="linear-horizontal"
+                    max-height="70" margin="0" min-height="0" slidertext-width="80"
+                    flex-grow="2.5" flex-shrink="2.5" padding="" slidertext-height="15"/>
+            <TextButton parameter="deg_point1x" text="0.1x" text_on="0.1x" background-color="00000000"
+                      margin="0" padding="5" button-color="FF4D5257" flex-grow="0.35"
+                      button-on-color="FFDBB672" lookAndFeel="LookAndFeel_V3" name="0.1x"
+                      tooltip="Scales the Depth value by 0.1 to allow for more subtle degradation."
+                      button-off-text="FFF5EDD0" button-on-text="FF0F253D"/>
+          </View>
+          <View margin="0" padding="0" max-height="15" flex-grow="0.05" background-color="00000000"/>
+          <ModSlider caption="Amount" parameter="deg_amt" class="Slider" name="Amount"
+                  margin="0" tooltip="Sets the amount of the tape that is degraded. At large values all of the tape will be affected, at small values only some sections will be affected."
+                  slider-type="linear-horizontal" default-height="60" slidertext-height="15"/>
+          <View margin="0" padding="0" max-height="15" flex-grow="0.05" background-color="00000000"/>
+          <ModSlider parameter="deg_var" caption="Variance" class="Slider" name="Variance"
+                  margin="0" tooltip="Sets the variance of the tape degradation. Use lower values for uniform degradation, or higher values for variation across different sections of tape."
+                  slider-type="linear-horizontal" default-height="60" slidertext-height="15"/>
+          <View margin="0" padding="0" max-height="15" flex-grow="0.05" background-color="00000000"/>
+          <ModSlider parameter="deg_env" caption="Envelope" class="Slider" name="Envelope"
+                  margin="0" tooltip="Sets the amount of amplitude envelope applied to the tape degradation. At 0, the degradation will have no envelope."
+                  slider-type="linear-horizontal" default-height="60" slidertext-height="15"/>
+          <View margin="0" padding="0" max-height="15" flex-grow="0.1" background-color="00000000"/>
+          <PowerButton margin="0" padding="0" background-color="00000000" max-height="30" flex-grow="0.1"
+                       min-height="20" button-color="FF4D5257" button-on-color="FFDBB672"
+                       parameter="deg_onoff" name="Degrade On/Off" tooltip="Turns the degradation processing on or off."/>
+        </View>
+        <View tab-caption="CHEW" padding="0" flex-direction="column" background-color="FF213142"
+              tab-color="FF213142" margin="0" group="Chew Controls Tab">
+          <View margin="0" padding="0" flex-grow="0.05" background-color="00000000"/>
+          <ModSlider parameter="chew_depth" caption="Depth" padding="0" margin="0" default-height="120"
+                  class="Slider" name="Chew Depth" tooltip="Controls how intensely the tape has been chewed up."/>
+          <ModSlider caption="Frequency" parameter="chew_freq" padding="0" margin="0" default-height="120"
+                  class="Slider" name="Chew Frequency" tooltip="Controls the amount of time in between chewed-up sections of tape."/>
+          <ModSlider caption="Variance" parameter="chew_var" padding="0" margin="0" default-height="120"
+                  class="Slider" name="Chew Variance" tooltip="Controls the amount of variance in the chew frequency."/>
+          <PowerButton margin="0" padding="0" background-color="00000000" max-height="30" flex-grow="0.1"
+                       min-height="20" button-color="FF4D5257" button-on-color="FFDBB672"
+                       parameter="chew_onoff" name="Chew On/Off" tooltip="Turns the chew processing on or off."/>
+        </View>
+      </View>
+      <View display="tabbed" padding="0" background-color="FF213142" tab-color="FF213142"
+            tab-text="FFF5EDD0" lookAndFeel="MyLNF" group="Wow/Flutter Controls">
+

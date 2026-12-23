@@ -60,6 +60,8 @@ private:
     std::vector<HysteresisProcessing> hProcs;
     SolverType solver = SolverType::RK4;
     std::vector<DCBlocker> dcBlocker;
+    std::array<HysteresisProcessing, 2> hProcs2;
+    chowdsp::DCBlocker dcBlocker2;
 
     static constexpr double dcFreq = 35.0;
 

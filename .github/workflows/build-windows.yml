@@ -1,0 +1,35 @@
+name: Build Windows Plugin
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master, main ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configure CMake
+        run: cmake -Bbuild -G "Visual Studio 17 2022" -A x64
+
+      - name: Build VST3 and Standalone
+        run: cmake --build build --config Release --target CHOWTapeModel_VST3 CHOWTapeModel_Standalone -j 4
+
+      - name: Package Windows Plugin
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist
+          Copy-Item -Recurse -Path "build\Plugin\CHOWTapeModel_artefacts\Release\VST3\CHOWTapeModel.vst3" -Destination "dist\"
+          Copy-Item -Path "build\Plugin\CHOWTapeModel_artefacts\Release\Standalone\CHOWTapeModel.exe" -Destination "dist\"
+
+      - name: Upload Windows Build
+        uses: actions/upload-artifact@v4
+        with:
+          name: CHOWTapeModel-Portastudio-Windows
+          path: dist/

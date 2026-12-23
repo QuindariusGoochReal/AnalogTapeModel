@@ -16,7 +16,7 @@ jobs:
           submodules: recursive
 
       - name: Configure CMake
-        run: cmake -Bbuild -G "Visual Studio 17 2022" -A x64
+        run: cmake -S Plugin -B build -G "Visual Studio 17 2022" -A x64
 
       - name: Build VST3 and Standalone
         run: cmake --build build --config Release --target CHOWTapeModel_VST3 CHOWTapeModel_Standalone -j 4
@@ -25,8 +25,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist
-          Copy-Item -Recurse -Path "build\Plugin\CHOWTapeModel_artefacts\Release\VST3\CHOWTapeModel.vst3" -Destination "dist\"
-          Copy-Item -Path "build\Plugin\CHOWTapeModel_artefacts\Release\Standalone\CHOWTapeModel.exe" -Destination "dist\"
+          Copy-Item -Recurse -Path "build\CHOWTapeModel_artefacts\Release\VST3\CHOWTapeModel.vst3" -Destination "dist\"
+          Copy-Item -Path "build\CHOWTapeModel_artefacts\Release\Standalone\CHOWTapeModel.exe" -Destination "dist\"
 
       - name: Upload Windows Build
         uses: actions/upload-artifact@v4

@@ -58,6 +58,7 @@ private:
     double fs = 44100.0f;
     chowdsp::VariableOversampling<double> osManager; // needs oversampling to avoid aliasing
     std::vector<HysteresisProcessing> hProcs;
+    std::vector<HysteresisProcessing> hProcs2;
     SolverType solver = SolverType::RK4;
     std::vector<DCBlocker> dcBlocker;
 

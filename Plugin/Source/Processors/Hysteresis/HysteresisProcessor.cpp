@@ -314,3 +314,4 @@ void HysteresisProcessor::processBlock (AudioBuffer<float>& buffer)
                 break;
             case STN:
                 if (needsSmoothing)
+                    processSmooth<STN, ProcessType> (processBlock);

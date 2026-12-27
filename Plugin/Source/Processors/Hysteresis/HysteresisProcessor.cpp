@@ -315,3 +315,176 @@ void HysteresisProcessor::processBlock (AudioBuffer<float>& buffer)
             case STN:
                 if (needsSmoothing)
                     processSmooth<STN, ProcessType> (processBlock);
+                            else
+                    process<STN, ProcessType> (processBlock);
+                break;
+            default:
+                jassertfalse; // unknown solver!
+        };
+    }
+
+#if HYSTERESIS_USE_SIMD
+    // de-interleave channels
+    for (size_t ch = 0; ch < numChannelsPadded; ch += Vec2::size)
+    {
+        auto* simdBlockData = reinterpret_cast<double*> (interleavedBlock.getChannelPointer (ch / Vec2::size));
+        deinterleaveSamples (simdBlockData,
+                             const_cast<double**> (&inout[ch]),
+                             static_cast<int> (n),
+                             static_cast<int> (Vec2::size));
+    }
+#endif
+
+    osManager.processSamplesDown (block);
+
+    buffer.makeCopyOf (doubleBuffer, true);
+    applyDCBlockers (buffer);
+
+    bypass.processBlockOut (buffer, bypass.toBool (onOffParam));
+}
+
+template <typename T, typename SmoothType>
+void applyMakeup (chowdsp::AudioBlock<T>& block, SmoothType& makeup)
+{
+#if HYSTERESIS_USE_SIMD
+    const auto numSamples = block.getNumSamples();
+    const auto numChannels = block.getNumChannels();
+
+    if (makeup.isSmoothing())
+    {
+        for (size_t i = 0; i < numSamples; ++i)
+        {
+            const auto scaler = makeup.getNextValue();
+
+            for (size_t ch = 0; ch < numChannels; ++ch)
+                block.getChannelPointer (ch)[i] *= scaler;
+        }
+    }
+    else
+    {
+        const auto scaler = makeup.getTargetValue();
+        for (size_t ch = 0; ch < numChannels; ++ch)
+        {
+            auto* x = block.getChannelPointer (ch);
+            for (size_t i = 0; i < numSamples; ++i)
+                x[i] *= scaler;
+        }
+    }
+#else
+    block *= makeup;
+#endif
+}
+
+template <SolverType solverType, typename T>
+void HysteresisProcessor::process (chowdsp::AudioBlock<T>& block)
+{
+    const auto numChannels = block.getNumChannels();
+    const auto numSamples = block.getNumSamples();
+
+    for (size_t channel = 0; channel < numChannels; ++channel)
+    {
+        auto* x = block.getChannelPointer (channel);
+        auto& hProc = hProcs[channel];
+        auto& hProc2 = hProcs2[channel];
+        for (size_t samp = 0; samp < numSamples; samp++)
+        {
+            x[samp] = hProc.process<solverType> (x[samp]);
+            x[samp] = hProc2.process<solverType> (x[samp]);
+        }
+    }
+
+    applyMakeup<T> (block, makeup);
+}
+
+template <SolverType solverType, typename T>
+void HysteresisProcessor::processSmooth (chowdsp::AudioBlock<T>& block)
+{
+    const auto numChannels = block.getNumChannels();
+    const auto numSamples = block.getNumSamples();
+
+    for (size_t channel = 0; channel < numChannels; ++channel)
+    {
+        auto* x = block.getChannelPointer (channel);
+        auto& hProc = hProcs[channel];
+        auto& hProc2 = hProcs2[channel];
+        for (size_t samp = 0; samp < numSamples; samp++)
+        {
+            const auto d = drive[channel].getNextValue();
+            const auto w = width[channel].getNextValue();
+            const auto s = sat[channel].getNextValue();
+
+            hProc.cook (d, w, s, false);
+            x[samp] = hProc.process<solverType> (x[samp]);
+
+            hProc2.cook (d, w, s, false);
+            x[samp] = hProc2.process<solverType> (x[samp]);
+        }
+    }
+
+    applyMakeup<T> (block, makeup);
+}
+
+template <typename T>
+void HysteresisProcessor::processV1 (chowdsp::AudioBlock<T>& block)
+{
+    const auto numChannels = block.getNumChannels();
+    const auto numSamples = block.getNumSamples();
+    const auto angleDelta = MathConstants<double>::twoPi * biasFreq / (fs * osManager.getOSFactor());
+
+    for (size_t channel = 0; channel < numChannels; ++channel)
+    {
+        auto* x = block.getChannelPointer (channel);
+        auto& hProc = hProcs[channel];
+        auto& hProc2 = hProcs2[channel];
+        auto& bAngle = biasAngle[channel];
+        const auto bAngleMult = biasGain * (1.0 - width[channel].getCurrentValue());
+        for (size_t samp = 0; samp < numSamples; samp++)
+        {
+            auto bias = bAngleMult * std::sin (bAngle);
+            bAngle += angleDelta;
+            bAngle -= MathConstants<double>::twoPi * (bAngle >= MathConstants<double>::twoPi);
+
+            x[samp] = hProc.process<RK4> ((x[samp] + bias) * 10000.0) * v1Norm;
+            x[samp] = hProc2.process<RK4> ((x[samp] + bias) * 10000.0) * v1Norm;
+        }
+    }
+}
+
+template <typename T>
+void HysteresisProcessor::processSmoothV1 (chowdsp::AudioBlock<T>& block)
+{
+    const auto numChannels = block.getNumChannels();
+    const auto numSamples = block.getNumSamples();
+    const auto angleDelta = MathConstants<double>::twoPi * biasFreq / (fs * osManager.getOSFactor());
+
+    for (size_t channel = 0; channel < numChannels; ++channel)
+    {
+        auto* x = block.getChannelPointer (channel);
+        auto& hProc = hProcs[channel];
+        auto& hProc2 = hProcs2[channel];
+        auto& bAngle = biasAngle[channel];
+        for (size_t samp = 0; samp < numSamples; samp++)
+        {
+            const auto d = drive[channel].getNextValue();
+            const auto w = width[channel].getNextValue();
+            const auto s = sat[channel].getNextValue();
+
+            hProc.cook (d, w, s, true);
+            hProc2.cook (d, w, s, true);
+
+            auto bias = biasGain * (1.0 - w) * std::sin (bAngle);
+            bAngle += angleDelta;
+            bAngle -= MathConstants<double>::twoPi * (bAngle >= MathConstants<double>::twoPi);
+
+            x[samp] = hProc.process<RK4> ((x[samp] + bias) * 10000.0) * v1Norm;
+            x[samp] = hProc2.process<RK4> ((x[samp] + bias) * 10000.0) * v1Norm;
+        }
+    }
+}
+
+void HysteresisProcessor::applyDCBlockers (AudioBuffer<float>& buffer)
+{
+    for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
+        dcBlocker[(size_t) ch].processBlock (buffer.getWritePointer (ch), buffer.getNumSamples());
+}
+

@@ -16,7 +16,7 @@ jobs:
           submodules: recursive
 
       - name: Configure CMake
-        run: cmake -S Plugin -B build -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+        run: cmake -S Plugin -B build "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
 
       - name: Build VST3 and Standalone
         run: cmake --build build --config Release --target CHOWTapeModel_VST3 CHOWTapeModel_Standalone -j 4
